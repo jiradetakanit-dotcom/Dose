@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ped Dose">
+<title>Pediatric Dose Calculator · ขนาดยาในเด็ก</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F6F2;
+  --surface:#FFFFFF;
+  --surface2:#F0EFE9;
+  --border:#E2E0D8;
+  --text:#1A1916;
+  --text2:#6B6860;
+  --text3:#9E9C97;
+  --green:#1A6B3C;
+  --green-bg:#EBF5EF;
+  --green-border:#A8D5B8;
+  --amber:#92400E;
+  --amber-bg:#FEF3C7;
+  --amber-border:#F6D860;
+  --red:#991B1B;
+  --red-bg:#FEF2F2;
+  --red-border:#FCA5A5;
+  --blue:#1E40AF;
+  --blue-bg:#EFF6FF;
+  --blue-border:#BFDBFE;
+  --teal:#0F766E;
+  --teal-bg:#F0FDFA;
+  --teal-border:#99F6E4;
+  --radius:10px;
+  --radius-sm:6px;
+  --shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,0.08),0 2px 4px rgba(0,0,0,0.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans Thai',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5;-webkit-text-size-adjust:100%}
+.app{max-width:680px;margin:0 auto;padding:1.5rem 1rem 4rem;padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right))}
+
+/* HEADER */
+.header{display:flex;align-items:center;gap:14px;margin-bottom:1.75rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+.header-icon{width:48px;height:48px;background:var(--green);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.header-icon svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.header-title{font-size:19px;font-weight:600;color:var(--text);letter-spacing:-0.3px}
+.header-sub{font-size:12px;color:var(--text3);margin-top:2px;font-family:'IBM Plex Mono',monospace}
+
+/* CATEGORY TABS */
+.cat-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:1.25rem;scrollbar-width:none}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-btn{padding:7px 16px;border:1.5px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:'IBM Plex Sans Thai',sans-serif;transition:all 0.15s;flex-shrink:0}
+.cat-btn:hover{border-color:var(--green);color:var(--green)}
+.cat-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+
+/* MEDICINE GRID */
+.section-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px}
+.med-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:1.5rem}
+.med-btn{padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-size:12px;cursor:pointer;text-align:left;font-family:'IBM Plex Sans Thai',sans-serif;transition:all 0.15s;width:100%;box-shadow:var(--shadow)}
+.med-btn:hover{border-color:var(--green);box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.med-btn.active{border-color:var(--green);background:var(--green-bg);box-shadow:var(--shadow-md)}
+.med-btn-name{font-weight:600;font-size:12.5px;color:var(--text)}
+.med-btn.active .med-btn-name{color:var(--green)}
+.med-btn-sub{font-size:10.5px;color:var(--text3);margin-top:3px}
+.med-btn.active .med-btn-sub{color:var(--teal)}
+
+/* CALC CARD */
+.calc-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:1.25rem;box-shadow:var(--shadow-md);display:none}
+.calc-card.show{display:block}
+
+/* INFO BOX */
+.info-box{background:var(--surface2);border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:1.25rem;border-left:3px solid var(--green)}
+
+/* INPUTS */
+.input-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.input-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.input-full{grid-column:1/-1}
+.input-group{display:flex;flex-direction:column;gap:5px}
+.input-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em}
+input[type=number],select{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-size:13px;font-family:'IBM Plex Sans Thai',sans-serif;transition:border-color 0.15s;-webkit-appearance:none;appearance:none}
+input[type=number]:focus,select:focus{outline:none;border-color:var(--green);background:#fff}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6860' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+
+/* AGE NOTICE */
+.age-notice{background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:var(--radius-sm);padding:8px 12px;font-size:12px;color:var(--blue);margin-bottom:10px;display:none}
+.age-notice.show{display:block}
+
+/* RESULT */
+.result-box{background:linear-gradient(135deg,var(--green-bg) 0%,#F0FAF5 100%);border:1.5px solid var(--green-border);border-radius:12px;padding:1.25rem;margin-top:1rem;display:none}
+.result-box.show{display:block}
+.result-label{font-size:11px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.result-label::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;display:inline-block}
+
+.range-grid{display:grid;grid-template-columns:1fr 32px 1fr;align-items:center;gap:6px;margin-bottom:14px;background:#fff;border-radius:10px;padding:14px;border:1px solid var(--green-border)}
+.range-col{text-align:center}
+.range-tag{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px}
+.range-vol{font-size:26px;font-weight:600;color:var(--green);font-family:'IBM Plex Mono',monospace;letter-spacing:-0.5px}
+.range-mg{font-size:11px;color:var(--text2);margin-top:3px}
+.range-arrow{text-align:center;color:var(--green-border);font-size:20px}
+
+.suggest-box{background:var(--amber-bg);border:1.5px solid var(--amber-border);border-radius:10px;padding:12px 16px;margin-bottom:12px;text-align:center}
+.suggest-label{font-size:11px;font-weight:600;color:var(--amber);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px}
+.suggest-vol{font-size:30px;font-weight:600;color:var(--amber);font-family:'IBM Plex Mono',monospace;letter-spacing:-0.5px}
+.suggest-note{font-size:12px;color:var(--amber);opacity:0.8;margin-top:4px}
+
+.max-warn{background:var(--red-bg);border:1px solid var(--red-border);border-radius:var(--radius-sm);padding:9px 13px;margin-bottom:10px;font-size:12px;color:var(--red);display:none;line-height:1.6}
+.max-warn.show{display:block}
+.max-warn strong{font-weight:700}
+
+.cap-warn{background:var(--red-bg);border:1px solid var(--red-border);border-radius:var(--radius-sm);padding:9px 13px;margin-top:8px;font-size:12px;color:var(--red);display:none}
+.cap-warn.show{display:block}
+
+.result-rows{border-top:1px solid var(--green-border);padding-top:12px;display:grid;gap:7px}
+.result-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px}
+.result-row-label{color:var(--text2)}
+.result-row-val{color:var(--green);font-weight:600;font-family:'IBM Plex Mono',monospace;text-align:right}
+
+/* REMARK */
+.remark-box{border-left:3px solid var(--blue-border);padding:8px 12px;margin-top:10px;font-size:11.5px;color:var(--text2);line-height:1.6;display:none;background:var(--blue-bg);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
+.remark-box.show{display:block}
+
+/* AGE TABLE */
+.age-section{margin-top:1.25rem;display:none}
+.age-section.show{display:block}
+.age-table{width:100%;border-collapse:collapse;font-size:12px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border)}
+.age-table th{text-align:left;padding:8px 10px;background:var(--surface2);color:var(--text3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--border)}
+.age-table td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top}
+.age-table tr:last-child td{border-bottom:none}
+.age-table tr.hl td{background:var(--green-bg);color:var(--green);font-weight:500}
+
+/* FOOTER */
+.footer{margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--border);font-size:11px;color:var(--text3);text-align:center;line-height:1.8}
+
+@media(max-width:480px){
+  .input-grid{grid-template-columns:1fr 1fr}
+  .med-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .range-vol{font-size:22px}
+  .suggest-vol{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="header">
+  <div class="header-icon">
+    <svg viewBox="0 0 24 24"><path d="M9 3H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/><path d="M9 14H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1z"/><path d="M20 14h-5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1z"/><path d="M17.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M17.5 9v3M16 7.5h3"/></svg>
+  </div>
+  <div>
+    <div class="header-title">Pediatric Dose Calculator</div>
+    <div class="header-sub">ขนาดยาในเด็กที่ใช้บ่อยในร้านยา · PSU reference</div>
+  </div>
+</div>
+
+<div class="cat-scroll" id="catRow"></div>
+<div class="section-label">เลือกยา</div>
+<div class="med-grid" id="medGrid"></div>
+
+<div class="calc-card" id="calcCard">
+  <div class="info-box" id="infoBox"></div>
+
+  <div class="input-grid">
+    <div class="input-group">
+      <label class="input-label">⚖ น้ำหนัก (kg)</label>
+      <input type="number" id="weight" placeholder="เช่น 15" min="1" max="100" step="0.5" oninput="calculate()">
+    </div>
+    <div class="input-group">
+      <label class="input-label">🎂 อายุ (ปี)</label>
+      <input type="number" id="ageYr" placeholder="เช่น 4" min="0" max="18" step="0.5" oninput="onAgeChange()">
+    </div>
+    <div class="input-group">
+      <label class="input-label">💊 สูตรยา</label>
+      <select id="formSel" onchange="calculate()"></select>
+    </div>
+  </div>
+
+  <div id="indicRow" style="display:none;margin-bottom:10px">
+    <div class="input-group">
+      <label class="input-label">🩺 Indication / ประเภท</label>
+      <select id="indicSel" onchange="onIndicChange()"></select>
+    </div>
+  </div>
+
+  <div id="freqRow" style="display:none;margin-bottom:10px">
+    <div class="input-group">
+      <label class="input-label">🕐 ความถี่ในการให้ยา</label>
+      <select id="freqSel" onchange="calculate()"></select>
+    </div>
+  </div>
+
+  <div class="age-notice" id="ageNotice"></div>
+
+  <div class="result-box" id="resultBox">
+    <div class="result-label" id="resultLabel"></div>
+
+    <div class="range-grid" id="rangeGrid">
+      <div class="range-col">
+        <div class="range-tag">ขนาดต่ำสุด</div>
+        <div class="range-vol" id="volMin"></div>
+        <div class="range-mg" id="mgMin"></div>
+      </div>
+      <div class="range-arrow">→</div>
+      <div class="range-col">
+        <div class="range-tag">ขนาดสูงสุด</div>
+        <div class="range-vol" id="volMax"></div>
+        <div class="range-mg" id="mgMax"></div>
+      </div>
+    </div>
+
+    <div class="suggest-box">
+      <div class="suggest-label">บอกผู้ปกครองให้ยา</div>
+      <div class="suggest-vol" id="sgVal"></div>
+      <div class="suggest-note" id="sgNote"></div>
+    </div>
+
+    <div class="max-warn" id="maxWarn"></div>
+    <div class="result-rows" id="resultRows"></div>
+  </div>
+
+  <div class="cap-warn" id="capWarn"></div>
+  <div class="remark-box" id="remarkBox"></div>
+
+  <div class="age-section" id="ageSection">
+    <div class="section-label" style="margin-top:1.25rem;margin-bottom:8px">ตารางอ้างอิงตามอายุ (PSU)</div>
+    <table class="age-table" id="ageTable"></table>
+  </div>
+</div>
+
+<div class="footer">
+  อ้างอิง: ขนาดยาในเด็กที่ใช้บ่อยในร้านยา · คณะเภสัชศาสตร์ มหาวิทยาลัยสงขลานครินทร์<br>
+  สำหรับใช้เป็นข้อมูลเสริม การตัดสินใจทางคลินิกขึ้นอยู่กับดุลยพินิจของเภสัชกร
+</div>
+</div>
+
+<script>
+const CATS=["Analgesic/Antipyretic","Respiratory","GI","Antimicrobial"];
+function r2(n,s){return Math.round(n/s)*s;}
+function fmt(n,s){if(s<=0.1)return n.toFixed(1);return n%1===0?n.toFixed(0):n.toFixed(1);}
+
+const MEDS=[
+{name:"Acetaminophen",cat:"Analgesic/Antipyretic",sub:"Analgesic · Antipyretic",
+ info:"10–15 mg/kg/dose q 4–6 hr · สูงสุด 75 mg/kg/day · ห้ามเกิน 5 ครั้ง/วัน · ให้หลังอาหาร",
+ perDose:true,dMin:10,dMax:15,maxDayMgKg:75,absMaxDose:1000,
+ maxTimesPerDay:5,intervalLabel:"every 4–6 hours",
+ forms:[{l:"Drops 60mg/0.6ml",mg:60,vol:0.6,u:"ml",s:0.1},
+        {l:"Drops 80mg/0.8ml",mg:80,vol:0.8,u:"ml",s:0.1},
+        {l:"Drops 100mg/1ml",mg:100,vol:1,u:"ml",s:0.1},
+        {l:"Syrup 120mg/5ml",mg:120,vol:5,u:"ml",s:0.5},
+        {l:"Syrup 160mg/5ml",mg:160,vol:5,u:"ml",s:0.5},
+        {l:"Syrup 250mg/5ml",mg:250,vol:5,u:"ml",s:0.5}]},
+
+{name:"Ibuprofen",cat:"Analgesic/Antipyretic",sub:"NSAID",
+ info:"5–10 mg/kg/dose q 6–8 hr · สูงสุด 40 mg/kg/day · ห้ามใช้ < 6 เดือน · ระวังในเด็กขาดน้ำ · ให้หลังอาหาร",
+ perDose:true,dMin:5,dMax:10,maxDayMgKg:40,absMaxDose:400,
+ maxTimesPerDay:4,intervalLabel:"every 6–8 hours",
+ forms:[{l:"Suspension 100mg/5ml",mg:100,vol:5,u:"ml",s:0.5}]},
+
+{name:"Brompheniramine",cat:"Respiratory",sub:"Antihistamine 1st gen",
+ info:"2–6 ปี: 0.125 mg/kg/dose q 6–8 hr · max 8 mg/day\n6–12 ปี: 2–4 mg q 6–8 hr · max 16 mg/day\n>12 ปี: 4–8 mg q 6–8 hr · max 24 mg/day",
+ ageDosing:[
+  {ageMin:2,ageMax:6,perDose:true,dMin:0.125,dMax:0.125,absMaxDay:8,maxTimesPerDay:4,intervalLabel:"every 6–8 hours",
+   freqOpts:[{l:"q 6–8 hr (3×/day)",n:3,lbl:"every 6–8 hours"},{l:"q 6 hr (4×/day)",n:4,lbl:"every 6 hours"}]},
+  {ageMin:6,ageMax:12,fixedMin:2,fixedMax:4,absMaxDay:16,maxTimesPerDay:4,
+   freqOpts:[{l:"q 6–8 hr (3×/day)",n:3,lbl:"every 6–8 hours"},{l:"q 6 hr (4×/day)",n:4,lbl:"every 6 hours"}]},
+  {ageMin:12,ageMax:99,fixedMin:4,fixedMax:8,absMaxDay:24,maxTimesPerDay:4,
+   freqOpts:[{l:"q 6–8 hr (3×/day)",n:3,lbl:"every 6–8 hours"},{l:"q 6 hr (4×/day)",n:4,lbl:"every 6 hours"}]},
+ ],
+ ageBands:[{a:"2–6 ปี",d:"0.125 mg/kg/dose q 6–8 hr",wb:"max 0.5 mg/kg/day",mx:"8 mg/day"},
+           {a:"6–12 ปี",d:"2–4 mg q 6–8 hr",wb:"-",mx:"16 mg/day"},
+           {a:">12 ปี",d:"4–8 mg q 6–8 hr",wb:"-",mx:"24 mg/day"}],
+ forms:[{l:"Syrup 2mg/5ml",mg:2,vol:5,u:"ml",s:0.5},{l:"Syrup 4mg/5ml",mg:4,vol:5,u:"ml",s:0.5}],
+ remark:"* หากเป็นสูตรผสม เช่น Dimetapp® ให้คำนวณตามขนาด antihistamine"},
+
+{name:"Chlorpheniramine",cat:"Respiratory",sub:"Antihistamine 1st gen",
+ info:"2–6 ปี: 0.35 mg/kg/day · max 8 mg/day\n6–12 ปี: 2 mg q 4–6 hr · max 12 mg/day\n>12 ปี: 4 mg q 4–6 hr · max 24 mg/day",
+ ageDosing:[
+  {ageMin:2,ageMax:6,perDay:true,dMin:0.35,dMax:0.35,absMaxDay:8,
+   freqOpts:[{l:"q 4 hr (6×/day)",n:6,lbl:"every 4 hours"},{l:"q 6 hr (4×/day)",n:4,lbl:"every 6 hours"}]},
+  {ageMin:6,ageMax:12,fixedMin:2,fixedMax:2,absMaxDay:12,
+   freqOpts:[{l:"q 4–6 hr (4×/day)",n:4,lbl:"every 4–6 hours"},{l:"q 6 hr (3×/day)",n:3,lbl:"every 6 hours"}]},
+  {ageMin:12,ageMax:99,fixedMin:4,fixedMax:4,absMaxDay:24,
+   freqOpts:[{l:"q 4–6 hr (4×/day)",n:4,lbl:"every 4–6 hours"},{l:"q 6 hr (3×/day)",n:3,lbl:"every 6 hours"}]},
+ ],
+ ageBands:[{a:"2–6 ปี",d:"0.35 mg/kg/day q 4–6 hr",wb:"0.35 mg/kg/day",mx:"8 mg/day"},
+           {a:"6–12 ปี",d:"2 mg q 4–6 hr",wb:"-",mx:"12 mg/day"},
+           {a:">12 ปี",d:"4 mg q 4–6 hr",wb:"-",mx:"24 mg/day"}],
+ forms:[{l:"Syrup 2mg/5ml",mg:2,vol:5,u:"ml",s:0.5}]},
+
+{name:"Diphenhydramine",cat:"Respiratory",sub:"Antihistamine 1st gen",
+ info:"2–12 ปี: 5 mg/kg/day q 6–8 hr\n2–6 ปี: max 75 mg/day · 6–12 ปี: max 150 mg/day\n≥12 ปี: 25–50 mg q 6–8 hr · max 300 mg/day · ห้ามใช้ในเด็กแรกเกิด",
+ ageDosing:[
+  {ageMin:2,ageMax:6,perDay:true,dMin:5,dMax:5,absMaxDay:75,
+   freqOpts:[{l:"q 6 hr (4×/day)",n:4,lbl:"every 6 hours"},{l:"q 8 hr (3×/day)",n:3,lbl:"every 8 hours"}]},
+  {ageMin:6,ageMax:12,perDay:true,dMin:5,dMax:5,absMaxDay:150,
+   freqOpts:[{l:"q 6 hr (4×/day)",n:4,lbl:"every 6 hours"},{l:"q 8 hr (3×/day)",n:3,lbl:"every 8 hours"}]},
+  {ageMin:12,ageMax:99,fixedMin:25,fixedMax:50,absMaxDay:300,
+   freqOpts:[{l:"q 6 hr (4×/day)",n:4,lbl:"every 6 hours"},{l:"q 8 hr (3×/day)",n:3,lbl:"every 8 hours"}]},
+ ],
+ ageBands:[{a:"2–6 ปี",d:"5 mg/kg/day q 6–8 hr",wb:"5 mg/kg/day",mx:"75 mg/day"},
+           {a:"6–12 ปี",d:"5 mg/kg/day q 6–8 hr",wb:"5 mg/kg/day",mx:"150 mg/day"},
+           {a:"≥12 ปี",d:"25–50 mg q 6–8 hr",wb:"-",mx:"300 mg/day"}],
+ forms:[{l:"Syrup 12.5mg/5ml",mg:12.5,vol:5,u:"ml",s:0.5}]},
+
+{name:"Hydroxyzine",cat:"Respiratory",sub:"Antihistamine 1st gen",
+ info:"≤40 kg: 2 mg/kg/day q 6–8 hr\n<6 ปี max 50 mg/day · ≥6 ปี max 100 mg/day\n>40 kg: 25–50 mg/dose od–bid",
+ ageDosing:[
+  {ageMin:0,ageMax:6,perDay:true,dMin:2,dMax:2,absMaxDay:50,
+   freqOpts:[{l:"q 6 hr (4×/day)",n:4,lbl:"every 6 hours"},{l:"q 8 hr (3×/day)",n:3,lbl:"every 8 hours"}]},
+  {ageMin:6,ageMax:99,perDay:true,dMin:2,dMax:2,absMaxDay:100,
+   freqOpts:[{l:"q 6 hr (4×/day)",n:4,lbl:"every 6 hours"},{l:"q 8 hr (3×/day)",n:3,lbl:"every 8 hours"}]},
+ ],
+ ageBands:[{a:"<6 ปี (≤40kg)",d:"12.5 mg q 6–8 hr",wb:"2 mg/kg/day",mx:"50 mg/day"},
+           {a:"≥6 ปี (≤40kg)",d:"12.5–25 mg q 6–8 hr",wb:"2 mg/kg/day",mx:"100 mg/day"},
+           {a:">40 kg",d:"25–50 mg od–bid",wb:"-",mx:"100 mg/day"}],
+ forms:[{l:"Syrup 10mg/5ml",mg:10,vol:5,u:"ml",s:0.5}]},
+
+{name:"Cetirizine",cat:"Respiratory",sub:"Antihistamine 2nd gen",
+ info:"6–11 เดือน: 2.5 mg od · 12–23 เดือน: 2.5 mg od–bid\n2–5 ปี: 2.5 mg od–bid หรือ 5 mg od\n6–12 ปี: 5–10 mg od · ≥12 ปี: 10 mg od",
+ ageDosing:[
+  {ageMin:0.5,ageMax:1,perDay:true,dMin:0.25,dMax:0.25,absMaxDay:5,freqOpts:[{l:"od (1×/day)",n:1,lbl:"once daily"}]},
+  {ageMin:1,ageMax:2,perDay:true,dMin:0.25,dMax:0.25,absMaxDay:5,freqOpts:[{l:"od (1×/day)",n:1,lbl:"once daily"},{l:"bid (2×/day)",n:2,lbl:"twice daily"}]},
+  {ageMin:2,ageMax:6,fixedMin:2.5,fixedMax:5,absMaxDay:5,freqOpts:[{l:"od (1×/day)",n:1,lbl:"once daily"},{l:"bid (2×/day)",n:2,lbl:"twice daily"}]},
+  {ageMin:6,ageMax:12,fixedMin:5,fixedMax:10,absMaxDay:10,freqOpts:[{l:"od (1×/day)",n:1,lbl:"once daily"}]},
+  {ageMin:12,ageMax:99,fixedMin:10,fixedMax:10,absMaxDay:40,freqOpts:[{l:"od (1×/day)",n:1,lbl:"once daily"}]},
+ ],
+ ageBands:[{a:"6–11 เดือน",d:"2.5 mg od",wb:"0.25 mg/kg/day",mx:"5 mg/day"},
+           {a:"12–23 เดือน",d:"2.5 mg od–bid",wb:"0.25 mg/kg/day",mx:"5 mg/day"},
+           {a:"2–5 ปี",d:"2.5 mg od–bid หรือ 5 mg od",wb:"-",mx:"5 mg/day"},
+           {a:"6–12 ปี",d:"5–10 mg od",wb:"-",mx:"10 mg/day"},
+           {a:"≥12 ปี",d:"10 mg od",wb:"-",mx:"40 mg/day**"}],
+ forms:[{l:"Syrup 5mg/5ml",mg:5,vol:5,u:"ml",s:0.5}]},
+
+{name:"Levocetirizine",cat:"Respiratory",sub:"Antihistamine 2nd gen",
+ info:"<6 เดือน: 0.125 mg/kg/day od\n6mo–5ปี: 1.25 mg od · 6–11ปี: 2.5 mg od · ≥12ปี: 2.5–5 mg od",
+ ageOnly:true,
+ ageBands:[{a:"<6 เดือน",d:"0.125 mg/kg/day od",wb:"0.125 mg/kg/day",mx:"5 mg/day"},
+           {a:"6 เดือน–5 ปี",d:"1.25 mg od",wb:"-",mx:"1.25 mg/day"},
+           {a:"6–11 ปี",d:"2.5 mg od",wb:"-",mx:"2.5 mg/day"},
+           {a:"≥12 ปี",d:"2.5–5 mg od",wb:"-",mx:"20 mg/day**"}],
+ forms:[{l:"Syrup 2.5mg/5ml",mg:2.5,vol:5,u:"ml",s:0.5}]},
+
+{name:"Loratadine",cat:"Respiratory",sub:"Antihistamine 2nd gen",
+ info:"2–5 ปี: 5 mg od · ≥6 ปี: 5 mg bid หรือ 10 mg od · max 10 mg/day",
+ ageOnly:true,
+ ageBands:[{a:"2–5 ปี",d:"5 mg od",wb:"-",mx:"10 mg/day"},{a:"≥6 ปี",d:"5 mg bid หรือ 10 mg od",wb:"-",mx:"10 mg/day"}],
+ forms:[{l:"Syrup 5mg/5ml",mg:5,vol:5,u:"ml",s:0.5}]},
+
+{name:"Desloratadine",cat:"Respiratory",sub:"Antihistamine 2nd gen",
+ info:"6–11 เดือน: 1 mg od · 12mo–5ปี: 1.25 mg od\n6–11ปี: 2.5 mg od · ≥12ปี: 5 mg od",
+ ageOnly:true,
+ ageBands:[{a:"6–11 เดือน",d:"1 mg od",wb:"-",mx:"-"},{a:"12 เดือน–5 ปี",d:"1.25 mg od",wb:"-",mx:"-"},
+           {a:"6–11 ปี",d:"2.5 mg od",wb:"-",mx:"-"},{a:"≥12 ปี",d:"5 mg od",wb:"-",mx:"20 mg/day**"}],
+ forms:[{l:"Syrup 2.5mg/5ml",mg:2.5,vol:5,u:"ml",s:0.5}]},
+
+{name:"Fexofenadine",cat:"Respiratory",sub:"Antihistamine 2nd gen",
+ info:"6mo–2ปี <10.5kg: 15mg bid · ≥10.5kg: 30mg bid\n2–11ปี: 30mg bid (max 60mg/day)\n≥12ปี: 60mg bid หรือ 180mg od",
+ ageOnly:true,
+ ageBands:[{a:"6mo–2ปี (<10.5kg)",d:"15 mg bid",wb:"-",mx:"-"},
+           {a:"6mo–2ปี (≥10.5kg)",d:"30 mg bid",wb:"-",mx:"-"},
+           {a:"2–11 ปี",d:"30 mg bid",wb:"-",mx:"60 mg/day"},
+           {a:"≥12 ปี",d:"60 mg bid หรือ 180 mg od",wb:"-",mx:"720 mg/day**"}],
+ forms:[{l:"Solution 6mg/1ml",mg:6,vol:1,u:"ml",s:0.5}]},
+
+{name:"Montelukast",cat:"Respiratory",sub:"Leukotriene antagonist",
+ info:"6mo–5ปี: 4mg od (ก่อนนอน) · 6–14ปี: 5mg od · ≥15ปี: 10mg od",
+ ageOnly:true,
+ ageBands:[{a:"6 เดือน–5 ปี",d:"4 mg od ก่อนนอน",wb:"-",mx:"4 mg/day"},
+           {a:"6–14 ปี",d:"5 mg od ก่อนนอน",wb:"-",mx:"5 mg/day"},
+           {a:"≥15 ปี",d:"10 mg od ก่อนนอน",wb:"-",mx:"10 mg/day"}],
+ forms:[{l:"Granule 4mg",mg:4,vol:1,u:"sachet",s:1},{l:"Chew tab 5mg",mg:5,vol:1,u:"tab",s:1}]},
+
+{name:"Phenylephrine HCl",cat:"Respiratory",sub:"Decongestant",
+ info:"4–5ปี: 2.5mg q4hr (max 15mg/day)\n6–11ปี: 5mg q4hr (max 30mg/day)\n≥12ปี: 10mg q4hr (max 60mg/day)",
+ ageOnly:true,maxTimesPerDay:6,intervalLabel:"every 4 hours",
+ ageBands:[{a:"4–5 ปี",d:"2.5 mg q 4 hr",wb:"-",mx:"15 mg/day"},
+           {a:"6–11 ปี",d:"5 mg q 4 hr",wb:"-",mx:"30 mg/day"},
+           {a:"≥12 ปี",d:"10 mg q 4 hr",wb:"-",mx:"60 mg/day"}],
+ forms:[{l:"Syrup 2.5mg/5ml",mg:2.5,vol:5,u:"ml",s:0.5}]},
+
+{name:"Pseudoephedrine",cat:"Respiratory",sub:"Decongestant",
+ info:"2–5ปี: 1mg/kg/dose q4–6hr (max 60mg/day)\n6–12ปี: 30mg q4–6hr (max 120mg/day)\n≥12ปี: 60mg q4–6hr (max 240mg/day)",
+ ageDosing:[
+  {ageMin:2,ageMax:6,perDose:true,dMin:1,dMax:1,absMaxDose:15,absMaxDay:60,maxTimesPerDay:6,intervalLabel:"every 4–6 hours",freqOpts:[{l:"q 4–6 hr",n:6,lbl:"every 4–6 hours"}]},
+  {ageMin:6,ageMax:12,fixedMin:30,fixedMax:30,absMaxDay:120,maxTimesPerDay:6,freqOpts:[{l:"q 4–6 hr",n:6,lbl:"every 4–6 hours"}]},
+  {ageMin:12,ageMax:99,fixedMin:60,fixedMax:60,absMaxDay:240,maxTimesPerDay:6,freqOpts:[{l:"q 4–6 hr",n:6,lbl:"every 4–6 hours"}]},
+ ],
+ ageBands:[{a:"2–5 ปี",d:"1 mg/kg/dose q 4–6 hr",wb:"1 mg/kg/dose",mx:"60 mg/day"},
+           {a:"6–12 ปี",d:"30 mg q 4–6 hr",wb:"-",mx:"120 mg/day"},
+           {a:"≥12 ปี",d:"60 mg q 4–6 hr",wb:"-",mx:"240 mg/day"}],
+ forms:[{l:"Syrup 30mg/5ml",mg:30,vol:5,u:"ml",s:0.5}]},
+
+{name:"Guaifenesin",cat:"Respiratory",sub:"Expectorant",
+ info:"2–5ปี: 50–100mg q4hr · 6–11ปี: 100–200mg q4hr\n≥12ปี: 200–400mg q4hr · max 6 ครั้ง/วัน",
+ ageDosing:[
+  {ageMin:2,ageMax:6,fixedMin:50,fixedMax:100,maxTimesPerDay:6,intervalLabel:"every 4 hours",freqOpts:[{l:"q 4 hr (6×/day)",n:6,lbl:"every 4 hours"}]},
+  {ageMin:6,ageMax:12,fixedMin:100,fixedMax:200,maxTimesPerDay:6,intervalLabel:"every 4 hours",freqOpts:[{l:"q 4 hr (6×/day)",n:6,lbl:"every 4 hours"}]},
+  {ageMin:12,ageMax:99,fixedMin:200,fixedMax:400,maxTimesPerDay:6,intervalLabel:"every 4 hours",freqOpts:[{l:"q 4 hr (6×/day)",n:6,lbl:"every 4 hours"}]},
+ ],
+ ageBands:[{a:"2–5 ปี",d:"50–100 mg q 4 hr",wb:"12 mg/kg/day",mx:"6 dose/day"},
+           {a:"6–11 ปี",d:"100–200 mg q 4 hr",wb:"-",mx:"6 dose/day"},
+           {a:"≥12 ปี",d:"200–400 mg q 4 hr",wb:"-",mx:"6 dose/day"}],
+ forms:[{l:"Syrup 100mg/5ml",mg:100,vol:5,u:"ml",s:0.5}]},
+
+{name:"Acetylcysteine",cat:"Respiratory",sub:"Mucolytic",
+ info:"20–30mg/kg/day bid–tid\n2–6ปี: 50–100mg bid–qid · >6ปี: 100–200mg tid · max 600mg/day",
+ ageDosing:[
+  {ageMin:2,ageMax:6,perDay:true,dMin:20,dMax:30,absMaxDay:600,freqOpts:[{l:"bid (2×/day)",n:2,lbl:"twice daily"},{l:"tid (3×/day)",n:3,lbl:"3 times daily"},{l:"qid (4×/day)",n:4,lbl:"4 times daily"}]},
+  {ageMin:6,ageMax:99,fixedMin:100,fixedMax:200,absMaxDay:600,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"}]},
+ ],
+ ageBands:[{a:"2–6 ปี",d:"50–100 mg bid–qid",wb:"20–30 mg/kg/day",mx:"600 mg/day"},
+           {a:">6 ปี",d:"100–200 mg tid",wb:"-",mx:"600 mg/day"}],
+ forms:[{l:"Sachet 100mg",mg:100,vol:1,u:"sachet",s:1},{l:"Sachet 200mg",mg:200,vol:1,u:"sachet",s:1},{l:"Sachet 600mg",mg:600,vol:1,u:"sachet",s:1}]},
+
+{name:"Ambroxol",cat:"Respiratory",sub:"Mucolytic",
+ info:"1.2–1.6mg/kg/day bid–tid\n2–5ปี: 7.5–15mg/dose tid · 6–12ปี: 15–30mg/dose bid–tid",
+ ageDosing:[
+  {ageMin:2,ageMax:6,perDay:true,dMin:1.2,dMax:1.6,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"},{l:"bid (2×/day)",n:2,lbl:"twice daily"}]},
+  {ageMin:6,ageMax:12,fixedMin:15,fixedMax:30,freqOpts:[{l:"bid (2×/day)",n:2,lbl:"twice daily"},{l:"tid (3×/day)",n:3,lbl:"3 times daily"}]},
+  {ageMin:12,ageMax:99,fixedMin:30,fixedMax:60,freqOpts:[{l:"bid (2×/day)",n:2,lbl:"twice daily"}]},
+ ],
+ ageBands:[{a:"2–5 ปี",d:"7.5–15 mg/dose tid",wb:"1.2–1.6 mg/kg/day",mx:"-"},
+           {a:"6–12 ปี",d:"15–30 mg/dose bid–tid",wb:"-",mx:"-"},
+           {a:">12 ปี",d:"60–120 mg/day bid–tid",wb:"-",mx:"-"}],
+ forms:[{l:"Syrup 15mg/5ml",mg:15,vol:5,u:"ml",s:0.5}]},
+
+{name:"Carbocysteine",cat:"Respiratory",sub:"Mucolytic",
+ info:">2ปี: 15–20mg/kg/day tid–qid\n2–5ปี: 200–500mg/day · 6–11ปี: 300–750mg/day",
+ ageDosing:[
+  {ageMin:2,ageMax:6,perDay:true,dMin:15,dMax:20,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"},{l:"qid (4×/day)",n:4,lbl:"4 times daily"}]},
+  {ageMin:6,ageMax:12,perDay:true,dMin:15,dMax:20,absMaxDay:750,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"}]},
+  {ageMin:12,ageMax:99,fixedMin:250,fixedMax:750,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"}]},
+ ],
+ ageBands:[{a:"2–5 ปี",d:"200–500 mg/day bid–tid",wb:"15–20 mg/kg/day",mx:"-"},
+           {a:"6–11 ปี",d:"300–750 mg/day tid",wb:"-",mx:"-"},
+           {a:"12–15 ปี",d:"300mg–2.25g/day tid",wb:"-",mx:"-"},
+           {a:"≥15 ปี",d:"750mg–2.25g/day tid",wb:"-",mx:"-"}],
+ forms:[{l:"Syrup 250mg/5ml",mg:250,vol:5,u:"ml",s:0.5}]},
+
+{name:"Bromhexine",cat:"Respiratory",sub:"Mucolytic",
+ info:"0.6–0.8mg/kg/day tid–qid\n2–5ปี: max 8mg/day · 6–11ปี: max 24mg/day · ≥12ปี: max 48mg/day",
+ ageDosing:[
+  {ageMin:2,ageMax:6,perDay:true,dMin:0.6,dMax:0.8,absMaxDay:8,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"},{l:"qid (4×/day)",n:4,lbl:"4 times daily"}]},
+  {ageMin:6,ageMax:12,perDay:true,dMin:0.6,dMax:0.8,absMaxDay:24,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"}]},
+  {ageMin:12,ageMax:99,perDay:true,dMin:0.6,dMax:0.8,absMaxDay:48,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"}]},
+ ],
+ ageBands:[{a:"2–5 ปี",d:"2 mg tid หรือ 4 mg bid",wb:"0.6–0.8 mg/kg/day",mx:"8 mg/day"},
+           {a:"6–11 ปี",d:"4–8 mg tid",wb:"-",mx:"24 mg/day"},
+           {a:"≥12 ปี",d:"8–16 mg tid",wb:"-",mx:"48 mg/day"}],
+ forms:[{l:"Syrup 4mg/5ml",mg:4,vol:5,u:"ml",s:0.5}]},
+
+{name:"Dextromethorphan",cat:"Respiratory",sub:"Cough suppressant",
+ info:"4–5ปี: 2.5–7.5mg q4–8hr (max 30mg/day)\n6–11ปี: 5–10mg q4hr (max 60mg/day)\n≥12ปี: 20mg q4hr (max 120mg/day) · ห้ามใช้ < 4 ปี",
+ ageOnly:true,maxTimesPerDay:6,intervalLabel:"every 4–8 hours",
+ ageBands:[{a:"4–5 ปี",d:"2.5–7.5 mg q 4–8 hr",wb:"-",mx:"30 mg/day"},
+           {a:"6–11 ปี",d:"5–10 mg q 4 hr",wb:"-",mx:"60 mg/day"},
+           {a:"≥12 ปี",d:"20 mg q 4 hr",wb:"-",mx:"120 mg/day"}],
+ forms:[{l:"Syrup 15mg/5ml",mg:15,vol:5,u:"ml",s:0.5}]},
+
+{name:"Salbutamol",cat:"Respiratory",sub:"Beta-2 agonist",
+ info:"2–6ปี: 0.1–0.2mg/kg/dose tid (max 12mg/day)\n7–14ปี: 2mg/dose tid–qid (max 24mg/day)\n≥15ปี: 2–4mg/dose tid–qid (max 32mg/day)",
+ ageDosing:[
+  {ageMin:2,ageMax:7,perDose:true,dMin:0.1,dMax:0.2,absMaxDose:4,absMaxDay:12,maxTimesPerDay:3,intervalLabel:"3 times daily",freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"}]},
+  {ageMin:7,ageMax:15,fixedMin:2,fixedMax:2,absMaxDay:24,maxTimesPerDay:4,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"},{l:"qid (4×/day)",n:4,lbl:"4 times daily"}]},
+  {ageMin:15,ageMax:99,fixedMin:2,fixedMax:4,absMaxDay:32,maxTimesPerDay:4,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"},{l:"qid (4×/day)",n:4,lbl:"4 times daily"}]},
+ ],
+ ageBands:[{a:"2–6 ปี",d:"0.1–0.2 mg/kg/dose tid",wb:"weight-based",mx:"12 mg/day"},
+           {a:"7–14 ปี",d:"2 mg/dose tid–qid",wb:"-",mx:"24 mg/day"},
+           {a:"≥15 ปี",d:"2–4 mg/dose tid–qid",wb:"-",mx:"32 mg/day"}],
+ forms:[{l:"Syrup 2mg/5ml",mg:2,vol:5,u:"ml",s:0.5}]},
+
+{name:"Terbutaline",cat:"Respiratory",sub:"Beta-2 agonist",
+ info:"<12ปี: 0.05mg/kg/dose tid (max 5mg/day)\n12–14ปี: 2.5mg/dose tid (max 7.5mg/day)\n≥15ปี: 5mg/dose tid–qid (max 15mg/day)",
+ ageDosing:[
+  {ageMin:0,ageMax:12,perDose:true,dMin:0.05,dMax:0.05,absMaxDose:2.5,absMaxDay:5,maxTimesPerDay:3,intervalLabel:"3 times daily",freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"}]},
+  {ageMin:12,ageMax:15,fixedMin:2.5,fixedMax:2.5,absMaxDay:7.5,maxTimesPerDay:3,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"}]},
+  {ageMin:15,ageMax:99,fixedMin:5,fixedMax:5,absMaxDay:15,maxTimesPerDay:4,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"},{l:"qid (4×/day)",n:4,lbl:"4 times daily"}]},
+ ],
+ ageBands:[{a:"<12 ปี",d:"0.05 mg/kg/dose tid",wb:"weight-based",mx:"5 mg/day"},
+           {a:"12–14 ปี",d:"2.5 mg/dose tid",wb:"-",mx:"7.5 mg/day"},
+           {a:"≥15 ปี",d:"5 mg/dose tid–qid",wb:"-",mx:"15 mg/day"}],
+ forms:[{l:"Syrup 1.5mg/5ml",mg:1.5,vol:5,u:"ml",s:0.5}]},
+
+{name:"Procaterol",cat:"Respiratory",sub:"Beta-2 agonist",
+ info:"<6ปี: 1.25mcg/kg/dose q12hr · max 25mcg/dose\n<1ปี: 10–15mcg bid · 1–2ปี: 15–20mcg bid\n3–5ปี: 20–25mcg bid · 6–18ปี: 25mcg od–bid",
+ perDose:true,isMcg:true,dMin:1.25,dMax:1.25,absMaxDoseMcg:25,
+ maxTimesPerDay:2,intervalLabel:"every 12 hours",
+ ageBands:[{a:"<1 ปี",d:"10–15 mcg/dose bid",wb:"1.25 mcg/kg",mx:"30 mcg/day"},
+           {a:"1–2 ปี",d:"15–20 mcg/dose bid",wb:"-",mx:"40 mcg/day"},
+           {a:"3–5 ปี",d:"20–25 mcg/dose bid",wb:"-",mx:"50 mcg/day"},
+           {a:"6–18 ปี",d:"25 mcg/dose od–bid",wb:"-",mx:"50 mcg/day"}],
+ forms:[{l:"Syrup 5mcg/ml (Meptin®)",mg:0.005,vol:1,u:"ml",s:0.5,isMcg:true}]},
+
+{name:"Dimenhydrinate",cat:"GI",sub:"Antiemetic",
+ info:"2–5ปี: 12.5–25mg q6–8hr (max 75mg/day)\n6–11ปี: 25–50mg q6–8hr (max 150mg/day) · ระวังง่วงนอน",
+ ageOnly:true,maxTimesPerDay:4,intervalLabel:"every 6–8 hours",
+ ageBands:[{a:"2–5 ปี",d:"12.5–25 mg q 6–8 hr",wb:"-",mx:"75 mg/day"},
+           {a:"6–11 ปี",d:"25–50 mg q 6–8 hr",wb:"-",mx:"150 mg/day"}],
+ forms:[{l:"Syrup 12.5mg/5ml",mg:12.5,vol:5,u:"ml",s:0.5}]},
+
+{name:"Domperidone",cat:"GI",sub:"Antiemetic",
+ info:"<35kg: 0.2–0.4mg/kg/dose q6–8hr ac · max 0.4mg/kg/dose · max 30mg/day",
+ perDose:true,dMin:0.2,dMax:0.4,absMaxDose:10,absMaxDay:30,
+ maxTimesPerDay:3,intervalLabel:"every 6–8 hours before meals",
+ forms:[{l:"Suspension 5mg/5ml",mg:5,vol:5,u:"ml",s:0.5}],
+ remark:"ใช้เฉพาะในเด็กน้ำหนัก < 35 kg · ระวัง QT prolongation"},
+
+{name:"Dicyclomine",cat:"GI",sub:"Antispasmodic",
+ info:"≥6เดือน–2ปี: 5–10mg tid–qid ac · ≥2ปี: 10mg tid–qid",
+ ageOnly:true,maxTimesPerDay:4,intervalLabel:"3–4 times daily before meals",
+ ageBands:[{a:"≥6 เดือน–2 ปี",d:"5–10 mg tid–qid ac",wb:"-",mx:"-"},
+           {a:"≥2 ปี",d:"10 mg tid–qid",wb:"-",mx:"-"}],
+ forms:[{l:"Syrup 10mg/5ml",mg:10,vol:5,u:"ml",s:0.5}]},
+
+{name:"Hyoscine",cat:"GI",sub:"Antispasmodic",
+ info:"≥6เดือน–1ปี: 5mg/dose tid–qid · 1–6ปี: 5–10mg tid–qid",
+ ageOnly:true,maxTimesPerDay:4,intervalLabel:"3–4 times daily",
+ ageBands:[{a:"≥6 เดือน–1 ปี",d:"5 mg/dose tid–qid",wb:"-",mx:"-"},
+           {a:"1–6 ปี",d:"5–10 mg tid–qid",wb:"-",mx:"-"}],
+ forms:[{l:"Syrup 5mg/5ml",mg:5,vol:5,u:"ml",s:0.5}]},
+
+{name:"Simethicone",cat:"GI",sub:"Antiflatulent",
+ info:"<2ปี: 20mg/dose tid–qid · 2–12ปี: 40mg/dose tid–qid · max 500mg/day",
+ ageOnly:true,maxTimesPerDay:4,intervalLabel:"3–4 times daily",
+ ageBands:[{a:"<2 ปี",d:"20 mg/dose tid–qid",wb:"-",mx:"500 mg/day"},
+           {a:"2–12 ปี",d:"40 mg/dose tid–qid",wb:"-",mx:"500 mg/day"}],
+ forms:[{l:"Drop 40mg/ml",mg:40,vol:1,u:"ml",s:0.25}]},
+
+{name:"Alum milk",cat:"GI",sub:"Antacid",
+ info:"Al(OH)₃+Mg(OH)₂ (220+120mg/5ml)\nแรกเกิด–1เดือน: 1ml/kg · 1เดือน–1ปี: 2–5ml\n1–5ปี: 5–15ml · 6–12ปี: 15–45ml · หลังอาหารและก่อนนอน",
+ perDose:true,wVol:true,dMin:1,dMax:1,
+ maxTimesPerDay:4,intervalLabel:"after meals and at bedtime",
+ ageBands:[{a:"แรกเกิด–1 เดือน",d:"1 ml/kg/dose",wb:"1 ml/kg",mx:"-"},
+           {a:"1 เดือน–1 ปี",d:"2–5 ml/dose",wb:"-",mx:"-"},
+           {a:"1–5 ปี",d:"5–15 ml/dose",wb:"-",mx:"-"},
+           {a:"6–12 ปี",d:"15–45 ml/dose",wb:"-",mx:"-"}],
+ forms:[{l:"Suspension 220+120mg/5ml",mg:220,vol:5,u:"ml",s:1}]},
+
+{name:"Lactulose",cat:"GI",sub:"Laxative",
+ info:"1mo–6ปี: 1–2ml/kg/day od–bid · 6–14ปี: 15ml/day od · >14ปี: 15–30ml/day",
+ ageDosing:[
+  {ageMin:0,ageMax:6,perDay:true,wVol:true,dMin:1,dMax:2,freqOpts:[{l:"od (1×/day)",n:1,lbl:"once daily"},{l:"bid (2×/day)",n:2,lbl:"twice daily"}]},
+  {ageMin:6,ageMax:14,fixedMin:15,fixedMax:15,freqOpts:[{l:"od (1×/day)",n:1,lbl:"once daily"}]},
+  {ageMin:14,ageMax:99,fixedMin:15,fixedMax:30,freqOpts:[{l:"od (1×/day)",n:1,lbl:"once daily"}]},
+ ],
+ ageBands:[{a:"1 เดือน–6 ปี",d:"1–2 ml/kg/day od–bid",wb:"1–2 ml/kg/day",mx:"-"},
+           {a:"6–14 ปี",d:"15 ml/day od",wb:"-",mx:"-"},
+           {a:">14 ปี",d:"15–30 ml/day",wb:"-",mx:"-"}],
+ forms:[{l:"Solution 10g/15ml (Laevolac®)",mg:15,vol:15,u:"ml",s:1}]},
+
+{name:"Metronidazole",cat:"GI",sub:"Antiprotozoal",
+ info:"Amebiasis: 35–50mg/kg/day tid · max 2.25g/day · max 750mg/dose\nAnaerobic/Trichomoniasis: 15–50mg/kg/day tid",
+ indications:[
+  {l:"Amebiasis (35–50mg/kg/day tid)",mn:35,mx:50,absMaxDay:2250,absMaxDose:750,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"}]},
+  {l:"Anaerobic/Trichomoniasis (15–50mg/kg/day tid)",mn:15,mx:50,absMaxDay:2250,absMaxDose:750,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily"}]},
+ ],
+ forms:[{l:"Suspension 200mg/5ml",mg:200,vol:5,u:"ml",s:0.5}]},
+
+{name:"Albendazole",cat:"GI",sub:"Anthelmintic",
+ info:"ดูตารางอ้างอิงตามชนิดพยาธิ · max 800mg/day",
+ ageOnly:true,
+ ageBands:[{a:"Roundworm/Pinworm 1–2ปี",d:"200 mg SD",wb:"-",mx:"-"},
+           {a:"Roundworm/Pinworm >2ปี",d:"400 mg SD",wb:"-",mx:"800 mg"},
+           {a:"Whipworm >2ปี",d:"400 mg od x3 วัน",wb:"-",mx:"800 mg/day"},
+           {a:"Tapeworm >2ปี",d:"7.5 mg/kg/dose bid",wb:"7.5 mg/kg",mx:"800 mg/day"},
+           {a:"Liver flukes >2ปี",d:"10 mg/kg/dose od x7 วัน",wb:"10 mg/kg",mx:"-"}],
+ forms:[{l:"Tab 200mg",mg:200,vol:1,u:"tab",s:1},{l:"Tab 400mg",mg:400,vol:1,u:"tab",s:1}]},
+
+{name:"Mebendazole",cat:"GI",sub:"Anthelmintic",
+ info:"≥2ปี ดูตารางอ้างอิงตามชนิดพยาธิ\n* Pinworm อาจให้ซ้ำ 2 สัปดาห์ถัดไป",
+ ageOnly:true,
+ ageBands:[{a:"Roundworm/Whipworm/Hookworm ≥2ปี",d:"100 mg bid x3 วัน หรือ 500 mg SD",wb:"-",mx:"-"},
+           {a:"Pinworm* ≥2ปี",d:"100 mg SD",wb:"-",mx:"-"},
+           {a:"Capillariasis ≥2ปี",d:"200 mg od x20 วัน",wb:"-",mx:"-"}],
+ forms:[{l:"Tab 100mg",mg:100,vol:1,u:"tab",s:1},{l:"Tab 500mg",mg:500,vol:1,u:"tab",s:1}],
+ remark:"* Pinworm อาจให้ซ้ำอีก 2 สัปดาห์ถัดไป"},
+
+{name:"Penicillin V",cat:"Antimicrobial",sub:"Penicillin",
+ info:"<12ปี: 25–50mg/kg/day tid–qid ac · max 3g/day",
+ perDay:true,dMin:25,dMax:50,absMaxDay:3000,
+ freqOptions:[{l:"tid (3×/day)",n:3,lbl:"3 times daily before meals"},{l:"qid (4×/day)",n:4,lbl:"4 times daily before meals"}],
+ forms:[{l:"Syrup 125mg/5ml",mg:125,vol:5,u:"ml",s:0.5}]},
+
+{name:"Amoxicillin",cat:"Antimicrobial",sub:"Penicillin",
+ info:"<3เดือน: 20–30mg/kg/day bid\n≥3เดือน: 20–50mg/kg/day bid–tid\nHigh dose* AOM/severe: 80–90mg/kg/day bid · max 500mg/dose",
+ indications:[
+  {l:"Standard <3เดือน (20–30mg/kg/day bid)",mn:20,mx:30,absMaxDose:500,freqOpts:[{l:"bid (2×/day)",n:2,lbl:"twice daily after meals"}]},
+  {l:"Standard ≥3เดือน (20–50mg/kg/day bid–tid)",mn:20,mx:50,absMaxDose:500,freqOpts:[{l:"bid (2×/day)",n:2,lbl:"twice daily after meals"},{l:"tid (3×/day)",n:3,lbl:"3 times daily after meals"}]},
+  {l:"High dose* AOM/severe (80–90mg/kg/day bid)",mn:80,mx:90,absMaxDose:500,freqOpts:[{l:"bid (2×/day)",n:2,lbl:"twice daily after meals"}]},
+ ],
+ forms:[{l:"Suspension 125mg/5ml",mg:125,vol:5,u:"ml",s:0.5},{l:"Suspension 250mg/5ml",mg:250,vol:5,u:"ml",s:0.5}],
+ remark:"* High dose สำหรับ acute otitis media, severe infection treatment"},
+
+{name:"Amoxicillin+Clav",cat:"Antimicrobial",sub:"Penicillin",
+ info:"คำนวณตาม amoxicillin component\n≥3เดือน: 20–50mg/kg/day bid–tid · High dose*: 80–90mg/kg/day bid · max 500mg/dose",
+ indications:[
+  {l:"Standard (20–50mg/kg/day bid–tid)",mn:20,mx:50,absMaxDose:500,freqOpts:[{l:"bid (2×/day)",n:2,lbl:"twice daily after meals"},{l:"tid (3×/day)",n:3,lbl:"3 times daily after meals"}]},
+  {l:"High dose* AOM/severe (80–90mg/kg/day bid)",mn:80,mx:90,absMaxDose:500,freqOpts:[{l:"bid (2×/day)",n:2,lbl:"twice daily after meals"}]},
+ ],
+ forms:[{l:"Susp 228mg/5ml (Amox200+Clav28)",mg:200,vol:5,u:"ml",s:0.5},{l:"Susp 457mg/5ml (Amox400+Clav57)",mg:400,vol:5,u:"ml",s:0.5}],
+ remark:"* High dose สำหรับ acute otitis media, severe infection treatment"},
+
+{name:"Cloxacillin",cat:"Antimicrobial",sub:"Penicillin",
+ info:">1เดือน: 50–100mg/kg/day tid–qid ac · max 4g/day",
+ perDay:true,dMin:50,dMax:100,absMaxDay:4000,
+ freqOptions:[{l:"tid (3×/day)",n:3,lbl:"3 times daily before meals"},{l:"qid (4×/day)",n:4,lbl:"4 times daily before meals"}],
+ forms:[{l:"Syrup 125mg/5ml",mg:125,vol:5,u:"ml",s:0.5}]},
+
+{name:"Dicloxacillin",cat:"Antimicrobial",sub:"Penicillin",
+ info:"<40kg: 25–50mg/kg/day tid–qid ac · High dose**: 50–100mg/kg/day · max 500mg/dose",
+ indications:[
+  {l:"Standard <40kg (25–50mg/kg/day tid–qid)",mn:25,mx:50,absMaxDose:500,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily before meals"},{l:"qid (4×/day)",n:4,lbl:"4 times daily before meals"}]},
+  {l:"High dose** osteomyelitis (50–100mg/kg/day)",mn:50,mx:100,absMaxDose:500,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily before meals"},{l:"qid (4×/day)",n:4,lbl:"4 times daily before meals"}]},
+ ],
+ forms:[{l:"Syrup 125mg/5ml",mg:125,vol:5,u:"ml",s:0.5}],
+ remark:"** High dose สำหรับ osteomyelitis treatment"},
+
+{name:"Cephalexin",cat:"Antimicrobial",sub:"Cephalosporin 1st",
+ info:">1ปี: 25–50mg/kg/day bid–qid pc (max 2g/day)\nHigh dose***: 75–100mg/kg/day tid–qid pc (max 4g/day)",
+ indications:[
+  {l:"Standard (25–50mg/kg/day bid–qid)",mn:25,mx:50,absMaxDay:2000,freqOpts:[{l:"bid (2×/day)",n:2,lbl:"twice daily after meals"},{l:"tid (3×/day)",n:3,lbl:"3 times daily after meals"},{l:"qid (4×/day)",n:4,lbl:"4 times daily after meals"}]},
+  {l:"High dose*** severe (75–100mg/kg/day tid–qid)",mn:75,mx:100,absMaxDay:4000,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily after meals"},{l:"qid (4×/day)",n:4,lbl:"4 times daily after meals"}]},
+ ],
+ forms:[{l:"Suspension 125mg/5ml",mg:125,vol:5,u:"ml",s:0.5}],
+ remark:"*** High dose สำหรับ severe infection treatment"},
+
+{name:"Cefuroxime",cat:"Antimicrobial",sub:"Cephalosporin 2nd",
+ info:"3เดือน–12ปี: 20–30mg/kg/day bid pc · max 500mg/dose",
+ perDay:true,dMin:20,dMax:30,absMaxDose:500,
+ freqOptions:[{l:"bid (2×/day)",n:2,lbl:"twice daily after meals"}],
+ forms:[{l:"Suspension 125mg/5ml",mg:125,vol:5,u:"ml",s:0.5}]},
+
+{name:"Cefaclor",cat:"Antimicrobial",sub:"Cephalosporin 2nd",
+ info:">1เดือน: 20–40mg/kg/day bid–tid pc · max 1.5g/day",
+ perDay:true,dMin:20,dMax:40,absMaxDay:1500,
+ freqOptions:[{l:"bid (2×/day)",n:2,lbl:"twice daily after meals"},{l:"tid (3×/day)",n:3,lbl:"3 times daily after meals"}],
+ forms:[{l:"Suspension 250mg/5ml",mg:250,vol:5,u:"ml",s:0.5}]},
+
+{name:"Cefdinir",cat:"Antimicrobial",sub:"Cephalosporin 3rd",
+ info:"6เดือน–12ปี: 14mg/kg/day od–bid pc · max 600mg/day",
+ perDay:true,dMin:14,dMax:14,absMaxDay:600,
+ freqOptions:[{l:"od (1×/day)",n:1,lbl:"once daily after meals"},{l:"bid (2×/day)",n:2,lbl:"twice daily after meals"}],
+ forms:[{l:"Suspension 125mg/5ml",mg:125,vol:5,u:"ml",s:0.5}]},
+
+{name:"Cefixime",cat:"Antimicrobial",sub:"Cephalosporin 3rd",
+ info:"≥6เดือน: 8–20mg/kg/day od–bid pc · max 400mg/day",
+ perDay:true,dMin:8,dMax:20,absMaxDay:400,
+ freqOptions:[{l:"od (1×/day)",n:1,lbl:"once daily after meals"},{l:"bid (2×/day)",n:2,lbl:"twice daily after meals"}],
+ forms:[{l:"Suspension 100mg/5ml",mg:100,vol:5,u:"ml",s:0.5}]},
+
+{name:"Erythromycin",cat:"Antimicrobial",sub:"Macrolide",
+ info:"Base/Estolate/Stearate: 30–50mg/kg/day bid–qid ac (max 2g/day)\nEthylsuccinate: 30–50mg/kg/day bid–qid pc (max 3.2g/day)\nHigh dose****: double (max 4g/day)",
+ indications:[
+  {l:"Base/Estolate/Stearate ac (30–50mg/kg/day)",mn:30,mx:50,absMaxDay:2000,freqOpts:[{l:"bid (2×/day)",n:2,lbl:"twice daily before meals"},{l:"tid (3×/day)",n:3,lbl:"3 times daily before meals"},{l:"qid (4×/day)",n:4,lbl:"4 times daily before meals"}]},
+  {l:"Ethylsuccinate pc (30–50mg/kg/day)",mn:30,mx:50,absMaxDay:3200,freqOpts:[{l:"bid (2×/day)",n:2,lbl:"twice daily after meals"},{l:"tid (3×/day)",n:3,lbl:"3 times daily after meals"},{l:"qid (4×/day)",n:4,lbl:"4 times daily after meals"}]},
+  {l:"High dose**** Chlamydia/pneumonia (60–100mg/kg/day)",mn:60,mx:100,absMaxDay:4000,freqOpts:[{l:"bid (2×/day)",n:2,lbl:"twice daily"},{l:"qid (4×/day)",n:4,lbl:"4 times daily"}]},
+ ],
+ forms:[{l:"Suspension 125mg/5ml",mg:125,vol:5,u:"ml",s:0.5},{l:"Suspension 200mg/5ml",mg:200,vol:5,u:"ml",s:0.5}],
+ remark:"**** High dose สำหรับ Chlamydial conjunctivitis และ pneumonia treatment"},
+
+{name:"Azithromycin",cat:"Antimicrobial",sub:"Macrolide",
+ info:"≥6เดือน: 5–12mg/kg/day od ac x3วัน (max 500mg/dose)\nDay1: 10–12mg/kg od (max 500mg) Day2–5: 5–6mg/kg od (max 250mg)",
+ indications:[
+  {l:"5–12mg/kg/day od x3 วัน (max 500mg/dose)",mn:5,mx:12,absMaxDose:500,freqOpts:[{l:"od (1×/day)",n:1,lbl:"once daily before meals x3 days"}]},
+  {l:"Day1: 10–12mg/kg od (max 500mg)",mn:10,mx:12,absMaxDose:500,freqOpts:[{l:"od — Day 1 only",n:1,lbl:"once — Day 1 only"}]},
+ ],
+ forms:[{l:"Suspension 200mg/5ml",mg:200,vol:5,u:"ml",s:0.5}]},
+
+{name:"Roxithromycin",cat:"Antimicrobial",sub:"Macrolide",
+ info:"5–8mg/kg/day bid ac · max 300mg/day",
+ perDay:true,dMin:5,dMax:8,absMaxDay:300,
+ freqOptions:[{l:"bid (2×/day)",n:2,lbl:"twice daily before meals"}],
+ forms:[{l:"Suspension 50mg/5ml",mg:50,vol:5,u:"ml",s:0.5}]},
+
+{name:"Clarithromycin",cat:"Antimicrobial",sub:"Macrolide",
+ info:"≥6เดือน: 15mg/kg/day bid pc · max 500mg/dose",
+ perDay:true,dMin:15,dMax:15,absMaxDose:500,
+ freqOptions:[{l:"bid (2×/day)",n:2,lbl:"twice daily after meals"}],
+ forms:[{l:"Suspension 125mg/5ml",mg:125,vol:5,u:"ml",s:0.5}]},
+
+{name:"Co-trimoxazole",cat:"Antimicrobial",sub:"Sulfonamide",
+ info:"≥2เดือน · คำนวณตาม TMP component\nStandard: TMP 8mg/kg/day bid · max TMP 320mg/day\nHigh dose*****: TMP 15–20mg/kg/day tid–qid",
+ indications:[
+  {l:"Standard: TMP 8mg/kg/day bid",mn:8,mx:8,absMaxDay:320,freqOpts:[{l:"bid (2×/day)",n:2,lbl:"twice daily after meals"}]},
+  {l:"High dose***** PCP/meningitis: TMP 15–20mg/kg/day",mn:15,mx:20,absMaxDay:320,freqOpts:[{l:"tid (3×/day)",n:3,lbl:"3 times daily after meals"},{l:"qid (4×/day)",n:4,lbl:"4 times daily after meals"}]},
+ ],
+ forms:[{l:"Susp TMP40+SMX200/5ml",mg:40,vol:5,u:"ml",s:0.5}],
+ remark:"***** High dose สำหรับ PCP ใน HIV-exposed/positive และ bacterial meningitis · SMX = TMP × 5"},
+];
+
+let selCat="Analgesic/Antipyretic", selMed=null;
+
+function renderCats(){
+  document.getElementById("catRow").innerHTML=CATS.map(c=>
+    `<button class="cat-btn${c===selCat?" active":""}" onclick="selectCat('${c}')">${c}</button>`
+  ).join("");
+}
+
+function renderMeds(){
+  const list=MEDS.filter(m=>m.cat===selCat);
+  document.getElementById("medGrid").innerHTML=list.map(m=>
+    `<button class="med-btn${selMed&&selMed.name===m.name?" active":""}" onclick="selectMed('${m.name}')">
+      <div class="med-btn-name">${m.name}</div>
+      <div class="med-btn-sub">${m.sub}</div>
+    </button>`
+  ).join("");
+}
+
+function selectCat(c){
+  selCat=c; selMed=null;
+  document.getElementById("calcCard").className="calc-card";
+  renderCats(); renderMeds();
+}
+
+function getAgeBand(){
+  if(!selMed||!selMed.ageDosing) return null;
+  const age=parseFloat(document.getElementById("ageYr").value);
+  if(isNaN(age)) return null;
+  return selMed.ageDosing.find(b=>age>=b.ageMin&&age<b.ageMax)||null;
+}
+
+function getIndic(){
+  if(!selMed||!selMed.indications||!selMed.indications.length) return null;
+  if(selMed.indications.length===1) return selMed.indications[0];
+  const v=document.getElementById("indicSel").value;
+  return selMed.indications[parseInt(v)||0];
+}
+
+// KEY FIX: always rebuild freqSel from current state before reading value
+function buildFreqSel(){
+  const ab=getAgeBand();
+  const ind=getIndic();
+  let opts=null;
+  if(ind&&ind.freqOpts) opts=ind.freqOpts;
+  else if(ab&&ab.freqOpts) opts=ab.freqOpts;
+  else if(selMed&&selMed.freqOptions) opts=selMed.freqOptions;
+
+  const fr=document.getElementById("freqRow");
+  const fs=document.getElementById("freqSel");
+
+  if(opts&&opts.length>0){
+    // Only rebuild if options changed (avoid resetting user selection)
+    const currentLabels=Array.from(fs.options).map(o=>o.text).join("|");
+    const newLabels=opts.map(o=>o.l).join("|");
+    if(currentLabels!==newLabels){
+      fs.innerHTML=opts.map((o,i)=>`<option value="${i}">${o.l}</option>`).join("");
+    }
+    fr.style.display=opts.length>1?"block":"none";
+  } else {
+    fr.style.display="none";
+  }
+  return opts;
+}
+
+function getFreqObj(){
+  const opts=buildFreqSel();
+  if(!opts||!opts.length) return null;
+  const idx=parseInt(document.getElementById("freqSel").value)||0;
+  return opts[Math.min(idx,opts.length-1)];
+}
+
+function onIndicChange(){
+  // Reset freq when indication changes
+  document.getElementById("freqSel").innerHTML="";
+  buildFreqSel();
+  calculate();
+}
+
+function onAgeChange(){
+  // Reset freq when age changes (band may change)
+  document.getElementById("freqSel").innerHTML="";
+  buildFreqSel();
+  calculate();
+}
+
+function selectMed(name){
+  selMed=MEDS.find(m=>m.name===name);
+  renderMeds();
+  const cc=document.getElementById("calcCard");
+  cc.className="calc-card show";
+  document.getElementById("infoBox").innerHTML=selMed.info.replace(/\n/g,"<br>");
+  document.getElementById("resultBox").className="result-box";
+  document.getElementById("capWarn").className="cap-warn";
+  document.getElementById("ageNotice").className="age-notice";
+  document.getElementById("weight").value="";
+  document.getElementById("ageYr").value="";
+  document.getElementById("freqSel").innerHTML="";
+
+  // Indication selector
+  const ir=document.getElementById("indicRow");
+  if(selMed.indications&&selMed.indications.length>1){
+    document.getElementById("indicSel").innerHTML=
+      selMed.indications.map((d,i)=>`<option value="${i}">${d.l}</option>`).join("");
+    ir.style.display="block";
+  } else ir.style.display="none";
+
+  // Build freq with fresh state
+  buildFreqSel();
+
+  // Formulations
+  document.getElementById("formSel").innerHTML=
+    selMed.forms.map((f,i)=>`<option value="${i}">${f.l}</option>`).join("");
+
+  // Remark
+  const rem=document.getElementById("remarkBox");
+  if(selMed.remark){rem.className="remark-box show";rem.innerHTML="ℹ️ "+selMed.remark;}
+  else rem.className="remark-box";
+
+  // Age table
+  const ageSection=document.getElementById("ageSection");
+  if(selMed.ageBands&&selMed.ageBands.length){
+    ageSection.className="age-section show";
+    renderAgeTable(-1);
+  } else ageSection.className="age-section";
+
+  cc.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function renderAgeTable(hlIdx){
+  if(!selMed||!selMed.ageBands) return;
+  document.getElementById("ageTable").innerHTML=
+    `<tr><th>ช่วงอายุ</th><th>ขนาดยา</th><th>น้ำหนัก</th><th>สูงสุด/วัน</th></tr>`+
+    selMed.ageBands.map((b,i)=>
+      `<tr${i===hlIdx?' class="hl"':''}><td>${b.a}</td><td>${b.d}</td><td>${b.wb||"-"}</td><td>${b.mx||"-"}</td></tr>`
+    ).join("");
+}
+
+function calculate(){
+  if(!selMed) return;
+  const wt=parseFloat(document.getElementById("weight").value);
+  const age=parseFloat(document.getElementById("ageYr").value);
+  const res=document.getElementById("resultBox");
+  const capW=document.getElementById("capWarn");
+  const maxW=document.getElementById("maxWarn");
+  const notice=document.getElementById("ageNotice");
+
+  if(!wt||wt<1){
+    res.className="result-box";
+    capW.className="cap-warn";
+    notice.className="age-notice";
+    return;
+  }
+
+  const fIdx=parseInt(document.getElementById("formSel").value)||0;
+  const f=selMed.forms[fIdx];
+  const ab=getAgeBand();
+  const ind=getIndic();
+  const freqObj=getFreqObj();
+  const timesPerDay=freqObj?freqObj.n:1;
+  const freqLabel=freqObj?freqObj.lbl:"as directed";
+
+  let capMsgs=[];
+
+  // Age notice + table highlight
+  if(ab&&!isNaN(age)){
+    const abIdx=selMed.ageDosing?selMed.ageDosing.indexOf(ab):-1;
+    notice.className="age-notice show";
+    if(ab.fixedMin!==undefined)
+      notice.innerHTML=`✓ อายุ ${age} ปี → ขนาดคงที่ <strong>${ab.fixedMin}–${ab.fixedMax} mg/dose</strong>${ab.absMaxDay?" · max "+ab.absMaxDay+" mg/day":""}`;
+    else if(ab.perDose)
+      notice.innerHTML=`✓ อายุ ${age} ปี → <strong>${ab.dMin}–${ab.dMax} mg/kg/dose</strong>${ab.absMaxDay?" · max "+ab.absMaxDay+" mg/day":""}`;
+    else
+      notice.innerHTML=`✓ อายุ ${age} ปี → <strong>${ab.dMin}–${ab.dMax} mg/kg/day</strong>${ab.absMaxDay?" · max "+ab.absMaxDay+" mg/day":""}`;
+    if(selMed.ageBands) renderAgeTable(abIdx);
+  } else {
+    notice.className="age-notice";
+    if(selMed.ageBands) renderAgeTable(-1);
+  }
+
+  res.className="result-box show";
+
+  // ── Age-only: show reference only ──
+  if(selMed.ageOnly){
+    document.getElementById("resultLabel").textContent=`${selMed.name} · ดูตารางอ้างอิงด้านล่าง`;
+    document.getElementById("rangeGrid").style.display="none";
+    document.getElementById("sgVal").textContent="ดูตาราง";
+    document.getElementById("sgNote").textContent="ขนาดยาขึ้นกับอายุ — ดูตารางอ้างอิงด้านล่าง";
+    maxW.className="max-warn";
+    document.getElementById("resultRows").innerHTML="";
+    capW.className="cap-warn";
+    return;
+  }
+  document.getElementById("rangeGrid").style.display="";
+
+  // ── Volume-based (alum milk, lactulose) ──
+  if(ab&&ab.wVol){
+    const vMin=r2((ab.dMin*wt)/timesPerDay,1);
+    const vMax=r2((ab.dMax*wt)/timesPerDay,1);
+    const vSug=r2((vMin+vMax)/2,1);
+    document.getElementById("resultLabel").textContent=`${selMed.name} · ${wt} kg`;
+    document.getElementById("volMin").textContent=vMin+" ml";document.getElementById("mgMin").textContent=ab.dMin+" ml/kg";
+    document.getElementById("volMax").textContent=vMax+" ml";document.getElementById("mgMax").textContent=ab.dMax+" ml/kg";
+    document.getElementById("sgVal").textContent=vSug+" ml";document.getElementById("sgNote").textContent=freqLabel;
+    maxW.className="max-warn";
+    document.getElementById("resultRows").innerHTML=`<div class="result-row"><span class="result-row-label">Frequency</span><span class="result-row-val">${freqLabel}</span></div>`;
+    capW.className="cap-warn";return;
+  }
+  if(selMed.wVol&&!ab){
+    const vMin=r2(selMed.dMin*wt,1); const vMax=r2(selMed.dMax*wt,1);
+    const vSug=r2((vMin+vMax)/2,1);
+    document.getElementById("resultLabel").textContent=`${selMed.name} · ${wt} kg`;
+    document.getElementById("volMin").textContent=vMin+" ml";document.getElementById("mgMin").textContent=selMed.dMin+" ml/kg";
+    document.getElementById("volMax").textContent=vMax+" ml";document.getElementById("mgMax").textContent=selMed.dMax+" ml/kg";
+    document.getElementById("sgVal").textContent=vSug+" ml";document.getElementById("sgNote").textContent=freqLabel;
+    maxW.className="max-warn";
+    document.getElementById("resultRows").innerHTML=`<div class="result-row"><span class="result-row-label">Frequency</span><span class="result-row-val">${freqLabel}</span></div>`;
+    capW.className="cap-warn";return;
+  }
+
+  // ── mcg-based (procaterol) ──
+  if(selMed.isMcg&&f.isMcg){
+    let mcg=selMed.dMin*wt;
+    const cap=selMed.absMaxDoseMcg||25;
+    if(mcg>cap){mcg=cap;capMsgs.push(`Dose capped at ${cap} mcg/dose`);}
+    const vol=r2((mcg/1000)/f.mg*f.vol,f.s);
+    document.getElementById("resultLabel").textContent=`${selMed.name} · ${wt} kg`;
+    document.getElementById("rangeGrid").style.display="none";
+    document.getElementById("sgVal").textContent=fmt(vol,f.s)+" ml";
+    document.getElementById("sgNote").textContent=`= ${mcg} mcg · every 12 hours`;
+    maxW.innerHTML=`⚠️ ห้ามให้เกิน <strong>${selMed.maxTimesPerDay||2} ครั้ง/วัน</strong>`;
+    maxW.className="max-warn show";
+    document.getElementById("resultRows").innerHTML=`<div class="result-row"><span class="result-row-label">Max/dose</span><span class="result-row-val">${cap} mcg</span></div>`;
+    if(capMsgs.length){capW.className="cap-warn show";capW.textContent=capMsgs.join(" · ");}else capW.className="cap-warn";
+    return;
+  }
+  document.getElementById("rangeGrid").style.display="";
+
+  // ── Fixed dose by age band (not weight-based) ──
+  if(ab&&ab.fixedMin!==undefined){
+    const mgMin=ab.fixedMin; const mgMax=ab.fixedMax;
+    const vMin=r2((mgMin/f.mg)*f.vol,f.s);
+    const vMax=r2((mgMax/f.mg)*f.vol,f.s);
+    const vSug=r2(((mgMin+mgMax)/2/f.mg)*f.vol,f.s);
+    const mgSug=Math.round((vSug/f.vol)*f.mg);
+    const ageStr=!isNaN(age)?` · อายุ ${age} ปี`:"";
+    document.getElementById("resultLabel").textContent=`${selMed.name} · ${wt} kg${ageStr}`;
+    document.getElementById("volMin").textContent=fmt(vMin,f.s)+" "+f.u;
+    document.getElementById("mgMin").textContent=mgMin+" mg/dose";
+    document.getElementById("volMax").textContent=fmt(vMax,f.s)+" "+f.u;
+    document.getElementById("mgMax").textContent=mgMax+" mg/dose";
+    document.getElementById("sgVal").textContent=fmt(vSug,f.s)+" "+f.u;
+    document.getElementById("sgNote").textContent=`≈ ${mgSug} mg · ${freqLabel}`;
+    const mtp=ab.maxTimesPerDay;
+    if(mtp){maxW.innerHTML=`⚠️ ห้ามให้เกิน <strong>${mtp} ครั้ง/วัน</strong>${ab.absMaxDay?" · max "+ab.absMaxDay+" mg/day":""}`;maxW.className="max-warn show";}
+    else maxW.className="max-warn";
+    let rows=`<div class="result-row"><span class="result-row-label">Frequency</span><span class="result-row-val">${freqLabel} (${timesPerDay}×/day)</span></div>`;
+    if(ab.absMaxDay) rows+=`<div class="result-row"><span class="result-row-label">Max/day</span><span class="result-row-val">${ab.absMaxDay} mg</span></div>`;
+    document.getElementById("resultRows").innerHTML=rows;
+    capW.className="cap-warn";return;
+  }
+
+  // ── Standard weight-based mg calculation ──
+  let dMin,dMax,perDose,perDay,absMaxDose,absMaxDay;
+  if(ab){
+    dMin=ab.dMin;dMax=ab.dMax;perDose=ab.perDose;perDay=ab.perDay;
+    absMaxDose=ab.absMaxDose;absMaxDay=ab.absMaxDay;
+  } else if(ind){
+    dMin=ind.mn;dMax=ind.mx;perDay=true;
+    absMaxDose=ind.absMaxDose;absMaxDay=ind.absMaxDay;
+  } else {
+    dMin=selMed.dMin;dMax=selMed.dMax;
+    perDose=selMed.perDose;perDay=selMed.perDay;
+    absMaxDose=selMed.absMaxDose;absMaxDay=selMed.absMaxDay;
+  }
+
+  let mgMinDose,mgMaxDose;
+  if(perDay||(ind&&!ind.perDose)){
+    let dayMin=dMin*wt, dayMax=dMax*wt;
+    if(absMaxDay){if(dayMin>absMaxDay){dayMin=absMaxDay;capMsgs.push(`Daily cap: ${absMaxDay} mg/day`);}if(dayMax>absMaxDay)dayMax=absMaxDay;}
+    if(selMed.maxDayMgKg){const c=selMed.maxDayMgKg*wt;if(dayMax>c)dayMax=c;}
+    mgMinDose=dayMin/timesPerDay;
+    mgMaxDose=dayMax/timesPerDay;
+    // Safety check: after rounding, total daily dose must not exceed cap
+    if(absMaxDay){
+      const fCheck=selMed.forms[parseInt(document.getElementById('formSel').value)||0];
+      const volMaxRaw=(mgMaxDose/fCheck.mg)*fCheck.vol;
+      const volMaxRounded=r2(volMaxRaw,fCheck.s);
+      const mgDayFromRound=(volMaxRounded/fCheck.vol)*fCheck.mg*timesPerDay;
+      if(mgDayFromRound>absMaxDay){
+        const safeVol=Math.floor((absMaxDay/timesPerDay/fCheck.mg)*fCheck.vol/fCheck.s)*fCheck.s;
+        mgMaxDose=(safeVol/fCheck.vol)*fCheck.mg;
+        capMsgs.push(`Max dose adjusted to keep total ≤ ${absMaxDay} mg/day`);
+      }
+    }
+  } else {
+    mgMinDose=dMin*wt; mgMaxDose=dMax*wt;
+    if(selMed.maxDayMgKg){const c=(selMed.maxDayMgKg*wt)/timesPerDay;if(mgMaxDose>c)mgMaxDose=c;}
+    if(selMed.absMaxDay){const c=selMed.absMaxDay/timesPerDay;if(mgMinDose>c)mgMinDose=c;if(mgMaxDose>c)mgMaxDose=c;}
+  }
+
+  if(absMaxDose){
+    if(mgMinDose>absMaxDose){mgMinDose=absMaxDose;capMsgs.push(`Dose capped at ${absMaxDose} mg/dose`);}
+    if(mgMaxDose>absMaxDose)mgMaxDose=absMaxDose;
+  }
+
+  const vMin=r2((mgMinDose/f.mg)*f.vol,f.s);
+  const vMax=r2((mgMaxDose/f.mg)*f.vol,f.s);
+  const vSug=r2(((mgMinDose+mgMaxDose)/2/f.mg)*f.vol,f.s);
+  const mgSug=Math.round((vSug/f.vol)*f.mg);
+  const ageStr=!isNaN(age)?` · อายุ ${age} ปี`:"";
+
+  document.getElementById("resultLabel").textContent=`${selMed.name} · ${wt} kg${ageStr} · ${f.l}`;
+  document.getElementById("volMin").textContent=fmt(vMin,f.s)+" "+f.u;
+  document.getElementById("mgMin").textContent=Math.round(mgMinDose)+" mg/dose";
+  document.getElementById("volMax").textContent=fmt(vMax,f.s)+" "+f.u;
+  document.getElementById("mgMax").textContent=Math.round(mgMaxDose)+" mg/dose";
+  document.getElementById("sgVal").textContent=fmt(vSug,f.s)+" "+f.u;
+  document.getElementById("sgNote").textContent=`≈ ${mgSug} mg · ${freqLabel}`;
+
+  const mtp=ab?ab.maxTimesPerDay:selMed.maxTimesPerDay;
+  const itl=ab?ab.intervalLabel:selMed.intervalLabel;
+  if(perDose&&mtp){
+    maxW.innerHTML=`⚠️ ห้ามให้เกิน <strong>${mtp} ครั้ง/วัน</strong> (${itl||freqLabel})`;
+    maxW.className="max-warn show";
+  } else if((perDay||(ind&&!ind.perDose))&&freqObj){
+    maxW.innerHTML=`⚠️ ให้ <strong>${timesPerDay} ครั้ง/วัน</strong> · ${freqLabel}`;
+    maxW.className="max-warn show";
+  } else maxW.className="max-warn";
+
+  let rows=`<div class="result-row"><span class="result-row-label">Basis</span><span class="result-row-val">${perDay||(ind&&!ind.perDose)?dMin+"–"+dMax+" mg/kg/day":dMin+"–"+dMax+" mg/kg/dose"}</span></div>`;
+  rows+=`<div class="result-row"><span class="result-row-label">Frequency</span><span class="result-row-val">${freqLabel} (${timesPerDay}×/day)</span></div>`;
+  if(absMaxDose) rows+=`<div class="result-row"><span class="result-row-label">Max/dose</span><span class="result-row-val">${absMaxDose} mg</span></div>`;
+  if(absMaxDay||(ind&&ind.absMaxDay)) rows+=`<div class="result-row"><span class="result-row-label">Max/day</span><span class="result-row-val">${absMaxDay||(ind&&ind.absMaxDay)} mg</span></div>`;
+  if(selMed.maxDayMgKg) rows+=`<div class="result-row"><span class="result-row-label">Max/day (weight)</span><span class="result-row-val">${selMed.maxDayMgKg} mg/kg = ${Math.round(selMed.maxDayMgKg*wt)} mg</span></div>`;
+  document.getElementById("resultRows").innerHTML=rows;
+
+  if(capMsgs.length){capW.className="cap-warn show";capW.textContent=capMsgs.join(" · ");}
+  else capW.className="cap-warn";
+}
+
+renderCats();renderMeds();
+</script>
+</body>
+</html>
